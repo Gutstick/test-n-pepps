@@ -178,4 +178,18 @@ alert("Wrong Password");
 function renameItem(i){
 
 let name = prompt(
-"Enter new 
+"Enter new item name",
+items[i].name
+);
+
+if(name){
+
+items[i].name = name;
+
+saveData();
+
+render();
+
+}
+
+}
