@@ -231,23 +231,11 @@ admin
 
 });
 
-document
-.getElementById("products")
-.innerHTML=html;
-
-document
-.getElementById("dashboard")
-.innerHTML=
-
-`
-<strong>Total Products:</strong>
-${items.length}
-
-<br><br>
-
-<strong>Total Units:</strong>
-${total}
-`;
+document.getElementById("dashboard").innerHTML =
+"<strong>Total Products:</strong> " +
+items.length +
+"<br><br><strong>Total Units:</strong> " +
+total;
 
 }
 
