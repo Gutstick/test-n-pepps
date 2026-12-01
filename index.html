@@ -116,170 +116,151 @@ placeholder="Search Products..."
 
 <script>
 
-let admin=false;
 
-const defaultItems = [
 
-{name:"Item 1",stock:40},
-{name:"Item 2",stock:25},
-{name:"Item 3",stock:10},
-{name:"Item 4",stock:5},
-{name:"Item 5",stock:0}
+</script>
+</body>
+</html>
+<script type="module">
 
-];
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+getFirestore,
+collection,
+doc,
+setDoc,
+deleteDoc,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-let items =
-JSON.parse(localStorage.getItem("tnp-stock"));
+const firebaseConfig = {
+apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
+authDomain: "peptide-factory.firebaseapp.com",
+projectId: "peptide-factory",
+storageBucket: "peptide-factory.firebasestorage.app",
+messagingSenderId: "236796474190",
+appId: "1:236796474190:web:6e8533411c0d564e78641f"
+};
 
-if(!items){
-items = defaultItems;
-}
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-function saveData(){
+window.admin = false;
+window.items = [];
 
-localStorage.setItem(
-"tnp-stock",
-JSON.stringify(items)
-);
-
-localStorage.setItem(
-"tnp-updated",
-new Date().toLocaleString()
-);
-
-}
-
-function adminLogin(){
-
-let pw = prompt(
-"Enter Admin Password"
-);
-
+window.adminLogin = function(){
+const pw = prompt("Enter Admin Password");
 if(pw==="Gutstick69er"){
-
 admin=true;
-
-document
-.getElementById("adminTools")
+document.getElementById("adminTools")
 .classList.remove("hidden");
-
-alert("Admin Mode Enabled");
-
 render();
-
 }else{
-
 alert("Wrong Password");
-
 }
+};
 
-}
-
-function renameItem(i){
-
-let name = prompt(
-"Enter new item name",
-items[i].name
-);
-
-if(name){
-
-items[i].name = name;
-
-saveData();
-
+onSnapshot(collection(db,"inventory"),(snapshot)=>{
+items=[];
+snapshot.forEach((d)=>{
+items.push({
+id:d.id,
+...d.data()
+});
+});
 render();
+});
 
-}
+window.addItem = async function(){
 
-}
-
-function deleteItem(i){
-
-if(confirm("Delete Item?")){
-
-items.splice(i,1);
-
-saveData();
-
-render();
-
-}
-
-}
-
-function addItem(){
-
-let name =
+const name =
 document.getElementById("newName").value;
 
-let stock =
+const stock =
 parseInt(
 document.getElementById("newStock").value
 ) || 0;
 
 if(!name) return;
 
-items.push({
-name:name,
-stock:stock
-});
-
-saveData();
-
-render();
+await setDoc(
+doc(db,"inventory",crypto.randomUUID()),
+{
+name,
+stock
+}
+);
 
 document.getElementById("newName").value="";
 document.getElementById("newStock").value="";
+};
 
+window.renameItem = async function(i){
+
+const name = prompt(
+"Enter new item name",
+items[i].name
+);
+
+if(!name) return;
+
+await setDoc(
+doc(db,"inventory",items[i].id),
+{
+name:name,
+stock:items[i].stock
 }
+);
+};
 
-function plus(i,v){
+window.deleteItem = async function(i){
 
-items[i].stock += v;
+if(!confirm("Delete Item?")) return;
 
-saveData();
+await deleteDoc(
+doc(db,"inventory",items[i].id)
+);
 
-render();
+};
 
+window.plus = async function(i,v){
+
+await setDoc(
+doc(db,"inventory",items[i].id),
+{
+name:items[i].name,
+stock:items[i].stock + v
 }
+);
 
-function minus(i,v){
+};
 
-items[i].stock =
-Math.max(
+window.minus = async function(i,v){
+
+await setDoc(
+doc(db,"inventory",items[i].id),
+{
+name:items[i].name,
+stock:Math.max(
 0,
 items[i].stock-v
+)
+}
 );
 
-saveData();
+};
 
-render();
-
-}
-
-function resetInventory(){
-
-if(confirm("Reset Inventory?")){
-
-localStorage.removeItem(
-"tnp-stock"
-);
-
-location.reload();
-
-}
-
-}
+window.resetInventory = function(){
+alert("Delete items from Firestore manually if required.");
+};
 
 function render(){
 
 let totalUnits = 0;
 let lowStock = 0;
+let html = "";
 
-let html="";
-
-let search =
+const search =
 document.getElementById("search")
 .value
 .toLowerCase();
@@ -299,7 +280,7 @@ totalUnits += item.stock;
 let statusClass="good";
 let statusText="IN STOCK";
 
-if(item.stock<10){
+if(item.stock < 10){
 statusClass="low";
 statusText="LOW STOCK";
 lowStock++;
@@ -312,60 +293,4 @@ statusText="OUT OF STOCK";
 
 html += `
 <div class="card">
-
-<h3>${item.name}</h3>
-
-<p>
-Stock:
-<strong>${item.stock}</strong>
-</p>
-
-<p class="${statusClass}">
-${statusText}
-</p>
-
-${admin ? `
-<button onclick="minus(${index},5)">-5</button>
-<button onclick="minus(${index},1)">-1</button>
-<button onclick="plus(${index},1)">+1</button>
-<button onclick="plus(${index},5)">+5</button>
-<button onclick="renameItem(${index})">✏️ Rename</button>
-<button onclick="deleteItem(${index})">🗑 Delete</button>
-` : ""}
-
-</div>
-`;
-
-});
-
-let updated =
-localStorage.getItem("tnp-updated")
-|| "Never";
-
-document.getElementById("dashboard").innerHTML =
-"<strong>Products:</strong> " +
-items.length +
-"<br><br><strong>Total Units:</strong> " +
-totalUnits +
-"<br><br><strong>Low Stock:</strong> " +
-lowStock +
-"<br><br><strong>Last Updated:</strong><br>" +
-updated;
-
-document.getElementById("products").innerHTML =
-html;
-
-}
-
-document
-.getElementById("search")
-.addEventListener(
-"input",
-render
-);
-
-render();
-
-</script>
-</body>
-</html>
+<h3>${item.name}<
