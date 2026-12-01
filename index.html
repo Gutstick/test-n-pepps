@@ -6,6 +6,7 @@
 <title>Test N Pepps</title>
 
 <style>
+
 body{
 background:#0f172a;
 color:white;
@@ -13,10 +14,20 @@ font-family:Arial;
 padding:20px;
 margin:0;
 }
+
 h1{
 text-align:center;
 color:#38bdf8;
 }
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border-radius:8px;
+border:none;
+}
+
 .card{
 background:#111827;
 padding:15px;
@@ -24,9 +35,41 @@ border:1px solid #334155;
 border-radius:10px;
 margin-bottom:10px;
 }
-.good{color:#22c55e;}
-.low{color:#f59e0b;}
-.critical{color:#ef4444;}
+
+button{
+background:#0284c7;
+border:none;
+padding:8px 12px;
+color:white;
+border-radius:8px;
+margin-right:5px;
+cursor:pointer;
+}
+
+.good{
+color:#22c55e;
+}
+
+.low{
+color:#f59e0b;
+}
+
+.critical{
+color:#ef4444;
+}
+
+.dashboard{
+background:#111827;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+.admin{
+text-align:center;
+margin-bottom:20px;
+}
+
 </style>
 
 </head>
@@ -34,61 +77,206 @@ margin-bottom:10px;
 
 <h1>TEST N PEPPS</h1>
 
-<div class="card">
-Retatrutide 20mg - 40
+<p style="text-align:center;color:#94a3b8;">
+Current Available Stock Levels
+</p>
+
+<div class="admin">
+<button onclick="adminLogin()">
+🔒 Admin Login
+</button>
 </div>
 
-<div class="card">
-Tesamorelin 10mg - 3
-</div>
+<div class="dashboard" id="dashboard"></div>
+
+<input
+type="text"
+id="search"
+placeholder="Search Products..."
+>
+
+<div id="products"></div>
+
+<script>
+
+let admin = false;
+
+let items = [
+
+{name:"Retatrutide 20mg",stock:40},
+{name:"Tesamorelin 10mg",stock:3},
+{name:"CJC-Ipamorelin 5/5mg",stock:4},
+{name:"KLOW 80mg",stock:30},
+{name:"Wolverine 10mg",stock:18},
+{name:"Wolverine 20mg",stock:8},
+{name:"SS31 10mg",stock:1},
+{name:"DSIP 5mg",stock:10},
+{name:"NAD+ 1000mg",stock:10},
+{name:"Melanotan 2 10mg",stock:10},
+{name:"MOTS-C 10mg",stock:30},
+{name:"PT141 10mg",stock:6},
+{name:"BAC Water 10ml",stock:6},
+{name:"BAC Water 30ml",stock:0}
+
+];
+
+function adminLogin(){
+
+let pw =
+prompt("Admin Password");
+
+if(pw==="Gutstick69er"){
+
+admin=true;
+
+alert(
+"Admin Mode Enabled"
+);
+
+render();
+
+}else{
+
+alert(
+"Wrong Password"
+);
+
+}
+
+}
+
+function render(){
+
+let html="";
+
+let total=0;
+
+let search =
+document.getElementById("search")
+.value
+.toLowerCase();
+
+items.forEach((item,index)=>{
+
+if(
+!item.name.toLowerCase()
+.includes(search)
+) return;
+
+total += item.stock;
+
+let status="good";
+let text="IN STOCK";
+
+if(item.stock<10){
+
+status="low";
+text="LOW STOCK";
+
+}
+
+if(item.stock<5){
+
+status="critical";
+text="CRITICAL";
+
+}
+
+if(item.stock===0){
+
+status="critical";
+text="OUT OF STOCK";
+
+}
+
+html+=`
 
 <div class="card">
-CJC-Ipamorelin 5/5mg - 4
+
+<h3>${item.name}</h3>
+
+<p>
+
+Stock:
+<strong>${item.stock}</strong>
+
+</p>
+
+<p class="${status}">
+${text}
+</p>
+
+${
+admin
+?
+`
+
+<button onclick="minus(${index})">-1</button>
+
+<button onclick="plus(${index})">+1</button>
+
+`
+
+:
+""
+}
+
 </div>
 
-<div class="card">
-KLOW 80mg - 30
-</div>
+`;
 
-<div class="card">
-Wolverine 10mg - 18
-</div>
+});
 
-<div class="card">
-Wolverine 20mg - 8
-</div>
+document
+.getElementById("products")
+.innerHTML=html;
 
-<div class="card">
-SS31 10mg - 1
-</div>
+document
+.getElementById("dashboard")
+.innerHTML=
 
-<div class="card">
-DSIP 5mg - 10
-</div>
+`
+<strong>Total Products:</strong>
+${items.length}
 
-<div class="card">
-NAD+ 1000mg - 10
-</div>
+<br><br>
 
-<div class="card">
-Melanotan 2 10mg - 10
-</div>
+<strong>Total Units:</strong>
+${total}
+`;
 
-<div class="card">
-MOTS-C 10mg - 30
-</div>
+}
 
-<div class="card">
-PT141 10mg - 6
-</div>
+function plus(i){
 
-<div class="card">
-BAC Water 10ml - 6
-</div>
+items[i].stock++;
 
-<div class="card">
-BAC Water 30ml - 0
-</div>
+render();
+
+}
+
+function minus(i){
+
+if(items[i].stock>0){
+
+items[i].stock--;
+
+render();
+
+}
+
+}
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+render
+);
+
+render();
+
+</script>
 
 </body>
 </html>
