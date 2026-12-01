@@ -193,3 +193,179 @@ render();
 }
 
 }
+
+function deleteItem(i){
+
+if(confirm("Delete Item?")){
+
+items.splice(i,1);
+
+saveData();
+
+render();
+
+}
+
+}
+
+function addItem(){
+
+let name =
+document.getElementById("newName").value;
+
+let stock =
+parseInt(
+document.getElementById("newStock").value
+) || 0;
+
+if(!name) return;
+
+items.push({
+name:name,
+stock:stock
+});
+
+saveData();
+
+render();
+
+document.getElementById("newName").value="";
+document.getElementById("newStock").value="";
+
+}
+
+function plus(i,v){
+
+items[i].stock += v;
+
+saveData();
+
+render();
+
+}
+
+function minus(i,v){
+
+items[i].stock =
+Math.max(
+0,
+items[i].stock-v
+);
+
+saveData();
+
+render();
+
+}
+
+function resetInventory(){
+
+if(confirm("Reset Inventory?")){
+
+localStorage.removeItem(
+"tnp-stock"
+);
+
+location.reload();
+
+}
+
+}
+
+function render(){
+
+let totalUnits = 0;
+let lowStock = 0;
+
+let html="";
+
+let search =
+document.getElementById("search")
+.value
+.toLowerCase();
+
+items.forEach((item,index)=>{
+
+if(
+!item.name
+.toLowerCase()
+.includes(search)
+){
+return;
+}
+
+totalUnits += item.stock;
+
+let statusClass="good";
+let statusText="IN STOCK";
+
+if(item.stock<10){
+statusClass="low";
+statusText="LOW STOCK";
+lowStock++;
+}
+
+if(item.stock===0){
+statusClass="out";
+statusText="OUT OF STOCK";
+}
+
+html += `
+<div class="card">
+
+<h3>${item.name}</h3>
+
+<p>
+Stock:
+<strong>${item.stock}</strong>
+</p>
+
+<p class="${statusClass}">
+${statusText}
+</p>
+
+${admin ? `
+<button onclick="minus(${index},5)">-5</button>
+<button onclick="minus(${index},1)">-1</button>
+<button onclick="plus(${index},1)">+1</button>
+<button onclick="plus(${index},5)">+5</button>
+<button onclick="renameItem(${index})">✏️ Rename</button>
+<button onclick="deleteItem(${index})">🗑 Delete</button>
+` : ""}
+
+</div>
+`;
+
+});
+
+let updated =
+localStorage.getItem("tnp-updated")
+|| "Never";
+
+document.getElementById("dashboard").innerHTML =
+"<strong>Products:</strong> " +
+items.length +
+"<br><br><strong>Total Units:</strong> " +
+totalUnits +
+"<br><br><strong>Low Stock:</strong> " +
+lowStock +
+"<br><br><strong>Last Updated:</strong><br>" +
+updated;
+
+document.getElementById("products").innerHTML =
+html;
+
+}
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+render
+);
+
+render();
+
+</script>
+</body>
+</html>
