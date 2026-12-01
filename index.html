@@ -101,7 +101,11 @@ placeholder="Search Products..."
 
 let admin = false;
 
-let items = [
+let items = JSON.parse(localStorage.getItem("tnp-stock"));
+
+if(!items){
+
+items = [
 
 {name:"Retatrutide 20mg",stock:40},
 {name:"Tesamorelin 10mg",stock:3},
@@ -119,7 +123,7 @@ let items = [
 {name:"BAC Water 30ml",stock:0}
 
 ];
-
+}
 function adminLogin(){
 
 let pw =
@@ -251,6 +255,11 @@ function plus(i){
 
 items[i].stock++;
 
+localStorage.setItem(
+"tnp-stock",
+JSON.stringify(items)
+);
+
 render();
 
 }
@@ -261,22 +270,13 @@ if(items[i].stock>0){
 
 items[i].stock--;
 
-render();
-
-}
-
-}
-
-document
-.getElementById("search")
-.addEventListener(
-"input",
-render
+localStorage.setItem(
+"tnp-stock",
+JSON.stringify(items)
 );
 
 render();
 
-</script>
+}
 
-</body>
-</html>
+}
