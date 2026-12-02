@@ -290,62 +290,6 @@ lowStock +
 new Date().toLocaleString();
 
 document.getElementById("products").innerHTML =
-html;
-
-});
-
-document
-.getElementById("search")
-.addEventListener(
-"input",
-function(){
-
-const search =
-this.value.toLowerCase();
-
-document
-.querySelectorAll("#products .card")
-.forEach(card=>{
-
-card.style.display =
-card.textContent
-.toLowerCase()
-.includes(search)
-? ""
-: "none";
-
-});
-
-}
-);
-
-document.getElementById("newName").value="";
-document.getElementById("newStock").value="";
-
-};
-
-onSnapshot(collection(db,"inventory"), (snapshot)=>{
-
-let html = "";
-let totalUnits = 0;
-let lowStock = 0;
-
-items = [];
-
-snapshot.forEach((doc)=>{
-
-const item = doc.data();
-
-items.push({
-id: doc.id,
-...item
-});
-
-totalUnits += item.stock || 0;
-
-if(item.stock < 10){
-lowStock++;
-}
 
 let statusClass = "good";
 let statusText = "IN STOCK";
