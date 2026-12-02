@@ -144,7 +144,17 @@ alert("Wrong Password");
 
 window.addItem = async function(){
 
-alert("Add Product coming next stage");
+const name =
+document.getElementById("newName").value.trim();
+
+const stock =
+parseInt(
+document.getElementById("newStock").value
+) || 0;
+
+if(!name) return;
+
+alert("WORKING");
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
