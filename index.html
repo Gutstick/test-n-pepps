@@ -171,14 +171,16 @@ document.getElementById("newStock").value = "";
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
-
-
-};
 let html = "";
 let totalUnits = 0;
 let lowStock = 0;
+
 items = [];
+
 snapshot.forEach((doc)=>{
+
+
+
 
 const item = doc.data();
 items.push({
