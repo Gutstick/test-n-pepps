@@ -17,20 +17,6 @@ color:white;
 h1{
 text-align:center;
 color:#42c5ff;
-margin-bottom:5px;
-}
-
-.subtitle{
-text-align:center;
-color:#c7d3e0;
-margin-bottom:25px;
-}
-
-.dashboard{
-background:#12203e;
-border-radius:12px;
-padding:15px;
-margin-bottom:15px;
 }
 
 .card{
@@ -43,8 +29,6 @@ margin-bottom:10px;
 input{
 width:100%;
 padding:12px;
-border:none;
-border-radius:8px;
 margin-bottom:10px;
 box-sizing:border-box;
 }
@@ -58,19 +42,6 @@ border-radius:8px;
 cursor:pointer;
 margin:2px;
 }
-
-.adminbar{
-text-align:center;
-margin-bottom:15px;
-}
-
-.good{color:#22c55e;}
-.low{color:#f59e0b;}
-.out{color:#ef4444;}
-
-.hidden{
-display:none;
-}
 </style>
 </head>
 
@@ -78,60 +49,13 @@ display:none;
 
 <h1>TEST N PEPPS</h1>
 
-<div class="subtitle">
-Sinking Tins & Stabbing Pins<br>
-Current Available Stock Levels
-</div>
-
-<div class="adminbar">
-<button onclick="adminLogin()">🔒 Admin Login</button>
-</div>
-
-<div class="dashboard" id="dashboard"></div>
-
-<input
-type="text"
-id="search"
-placeholder="Search Products..."
->
-
-<div id="adminTools" class="hidden">
-
 <div class="card">
-<h3>Add New Item</h3>
-
-<input id="newName" placeholder="Item Name">
-
-<input id="newStock" type="number" placeholder="Starting Stock">
-
-<button onclick="addItem()">Add Item</button>
-
-<button onclick="resetInventory()">Reset Inventory</button>
-
+Database connection test
 </div>
 
-</div>
-
-<div id="products"></div>
-
-<script>
-
-
-
-</script>
-</body>
-</html>
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-getFirestore,
-collection,
-doc,
-setDoc,
-deleteDoc,
-onSnapshot
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
@@ -142,155 +66,11 @@ messagingSenderId: "236796474190",
 appId: "1:236796474190:web:6e8533411c0d564e78641f"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+initializeApp(firebaseConfig);
 
-window.admin = false;
-window.items = [];
+console.log("Firebase connected");
 
-window.adminLogin = function(){
-const pw = prompt("Enter Admin Password");
-if(pw==="Gutstick69er"){
-admin=true;
-document.getElementById("adminTools")
-.classList.remove("hidden");
-render();
-}else{
-alert("Wrong Password");
-}
-};
+</script>
 
-onSnapshot(collection(db,"inventory"),(snapshot)=>{
-items=[];
-snapshot.forEach((d)=>{
-items.push({
-id:d.id,
-...d.data()
-});
-});
-render();
-});
-
-window.addItem = async function(){
-
-const name =
-document.getElementById("newName").value;
-
-const stock =
-parseInt(
-document.getElementById("newStock").value
-) || 0;
-
-if(!name) return;
-
-await setDoc(
-doc(db,"inventory",crypto.randomUUID()),
-{
-name,
-stock
-}
-);
-
-document.getElementById("newName").value="";
-document.getElementById("newStock").value="";
-};
-
-window.renameItem = async function(i){
-
-const name = prompt(
-"Enter new item name",
-items[i].name
-);
-
-if(!name) return;
-
-await setDoc(
-doc(db,"inventory",items[i].id),
-{
-name:name,
-stock:items[i].stock
-}
-);
-};
-
-window.deleteItem = async function(i){
-
-if(!confirm("Delete Item?")) return;
-
-await deleteDoc(
-doc(db,"inventory",items[i].id)
-);
-
-};
-
-window.plus = async function(i,v){
-
-await setDoc(
-doc(db,"inventory",items[i].id),
-{
-name:items[i].name,
-stock:items[i].stock + v
-}
-);
-
-};
-
-window.minus = async function(i,v){
-
-await setDoc(
-doc(db,"inventory",items[i].id),
-{
-name:items[i].name,
-stock:Math.max(
-0,
-items[i].stock-v
-)
-}
-);
-
-};
-
-window.resetInventory = function(){
-alert("Delete items from Firestore manually if required.");
-};
-
-function render(){
-
-let totalUnits = 0;
-let lowStock = 0;
-let html = "";
-
-const search =
-document.getElementById("search")
-.value
-.toLowerCase();
-
-items.forEach((item,index)=>{
-
-if(
-!item.name
-.toLowerCase()
-.includes(search)
-){
-return;
-}
-
-totalUnits += item.stock;
-
-let statusClass="good";
-let statusText="IN STOCK";
-
-if(item.stock < 10){
-statusClass="low";
-statusText="LOW STOCK";
-lowStock++;
-}
-
-if(item.stock===0){
-statusClass="out";
-statusText="OUT OF STOCK";
-}
-
-html += `
-<div class="card">
-<h3>${item.name}<
+</body>
+</html>
