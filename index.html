@@ -171,56 +171,7 @@ document.getElementById("newStock").value = "";
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
-window.renameItem = async function(index){
 
-const newName = prompt(
-"New Product Name",
-items[index].name
-);
-
-if(!newName) return;
-
-await updateDoc(
-doc(db,"inventory",items[index].id),
-{
-name:newName
-}
-);
-
-};
-
-window.deleteItem = async function(index){
-
-if(!confirm("Delete Product?")) return;
-
-await deleteDoc(
-doc(db,"inventory",items[index].id)
-);
-
-};
-
-window.plus = async function(index,amount){
-
-await updateDoc(
-doc(db,"inventory",items[index].id),
-{
-stock: items[index].stock + amount
-}
-);
-
-};
-
-window.minus = async function(index,amount){
-
-await updateDoc(
-doc(db,"inventory",items[index].id),
-{
-stock: Math.max(
-0,
-items[index].stock - amount
-)
-}
-);
 
 };
 let html = "";
@@ -276,51 +227,3 @@ ${admin ? `
 
 </div>
 `;
-
-
-
-</div>
-`;
-});
-
-document.getElementById("dashboard").innerHTML =
-"<strong>Products:</strong> " +
-items.length +
-"<br><br>" +
-"<strong>Total Units:</strong> " +
-totalUnits +
-"<br><br>" +
-"<strong>Low Stock:</strong> " +
-lowStock +
-"<br><br>" +
-"<strong>Last Updated:</strong><br>" +
-new Date().toLocaleString();
-
-document.getElementById("products").innerHTML = html;
-document
-.getElementById("search")
-.oninput = function(){
-
-const search =
-this.value.toLowerCase();
-
-document
-.querySelectorAll("#products .card")
-.forEach(card=>{
-
-card.style.display =
-card.textContent
-.toLowerCase()
-.includes(search)
-? ""
-: "none"; 
-
-});
-
-};
-});
-
-</script>
-
-</body>
-</html>
