@@ -60,7 +60,40 @@ Current Available Stock Levels
 <div class="dashboard" id="dashboard">
 Connecting to Firebase...
 </div>
+<div style="text-align:center;margin-bottom:15px;">
+<button onclick="adminLogin()">🔒 Admin Login</button>
+</div>
 
+<input
+type="text"
+id="search"
+placeholder="Search Products..."
+>
+
+<div id="adminTools" style="display:none">
+
+<div class="card">
+
+<h3>Add New Item</h3>
+
+<input
+id="newName"
+placeholder="Product Name"
+>
+
+<input
+id="newStock"
+type="number"
+placeholder="Starting Stock"
+>
+
+<button onclick="addItem()">Add Item</button>
+
+</div>
+
+</div>
+
+<div id="products"></div>
 <div id="products"></div>
 
 <script type="module">
