@@ -94,7 +94,7 @@ placeholder="Starting Stock"
 </div>
 
 <div id="products"></div>
-<div id="products"></div>
+
 
 <script type="module">
 
@@ -117,16 +117,48 @@ appId: "1:236796474190:web:6e8533411c0d564e78641f"
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+let items = [];
+let admin = false;
 
+window.adminLogin = function(){
+
+const pw = prompt("Password");
+
+if(pw==="Gutstick69er"){
+
+admin = true;
+
+document
+.getElementById("adminTools")
+.style.display = "block";
+
+alert("Admin Mode Enabled");
+
+}else{
+
+alert("Wrong Password");
+
+}
+
+};
+
+window.addItem = async function(){
+
+alert("Add Product coming next stage");
+
+};
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
 
 let html = "";
 let totalUnits = 0;
-
+items = [];
 snapshot.forEach((doc)=>{
 
 const item = doc.data();
-
+items.push({
+id: doc.id,
+...item
+});
 totalUnits += item.stock || 0;
 
 let statusClass = "good";
