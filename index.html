@@ -154,7 +154,7 @@ document.getElementById("newStock").value
 
 if(!name) return;
 
-console.log(name, stock);
+alert(name + " " + stock);
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
