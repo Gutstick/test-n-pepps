@@ -122,9 +122,10 @@ import {
 getFirestore,
 collection,
 onSnapshot,
-addDoc
+addDoc,
+doc,
+updateDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
 const firebaseConfig = {
 apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
 authDomain: "peptide-factory.firebaseapp.com",
@@ -182,6 +183,139 @@ collection(db,"inventory"),
 {
 name:name,
 stock:stock
+}
+);
+document.getElementById("newName").value="";
+document.getElementById("newStock").value="";
+
+};
+
+window.plus = async function(index,amount){
+
+await updateDoc(
+doc(db,"inventory",items[index].id),
+{
+stock: items[index].stock + amount
+}
+);
+
+};
+
+window.minus = async function(index,amount){
+
+await updateDoc(
+doc(db,"inventory",items[index].id),
+{
+stock: Math.max(
+0,
+items[index].stock - amount
+)
+}
+);
+
+};
+onSnapshot(collection(db,"inventory"), (snapshot)=>{
+
+let html = "";
+let totalUnits = 0;
+let lowStock = 0;
+
+items = [];
+
+snapshot.forEach((doc)=>{
+
+const item = doc.data();
+
+items.push({
+id: doc.id,
+...item
+});
+
+totalUnits += item.stock || 0;
+
+if(item.stock < 10){
+lowStock++;
+}
+
+let statusClass = "good";
+let statusText = "IN STOCK";
+
+if(item.stock < 10){
+statusClass = "low";
+statusText = "LOW STOCK";
+}
+
+if(item.stock === 0){
+statusClass = "out";
+statusText = "OUT OF STOCK";
+}
+
+html += `
+<div class="card">
+
+<h3>${item.name}</h3>
+
+<p>
+Stock:
+<strong>${item.stock}</strong>
+</p>
+
+<p class="${statusClass}">
+${statusText}
+</p>
+
+${admin ? `
+<button onclick="minus(${items.length-1},5)">-5</button>
+<button onclick="minus(${items.length-1},1)">-1</button>
+<button onclick="plus(${items.length-1},1)">+1</button>
+<button onclick="plus(${items.length-1},5)">+5</button>
+` : ""}
+
+</div>
+`;
+
+});
+
+document.getElementById("dashboard").innerHTML =
+"<strong>Products:</strong> " +
+items.length +
+"<br><br>" +
+"<strong>Total Units:</strong> " +
+totalUnits +
+"<br><br>" +
+"<strong>Low Stock:</strong> " +
+lowStock +
+"<br><br>" +
+"<strong>Last Updated:</strong><br>" +
+new Date().toLocaleString();
+
+document.getElementById("products").innerHTML =
+html;
+
+});
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+function(){
+
+const search =
+this.value.toLowerCase();
+
+document
+.querySelectorAll("#products .card")
+.forEach(card=>{
+
+card.style.display =
+card.textContent
+.toLowerCase()
+.includes(search)
+? ""
+: "none";
+
+});
+
 }
 );
 
