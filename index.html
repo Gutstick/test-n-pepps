@@ -109,7 +109,6 @@ doc,
 updateDoc,
 deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
@@ -187,7 +186,7 @@ id: doc.id,
 if(item.stock < 10){
 lowStock++;
 }
-
+totalUnits += item.stock || 0;
 let statusClass = "good";
 let statusText = "IN STOCK";
 
