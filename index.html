@@ -104,7 +104,11 @@ import {
 getFirestore,
 collection,
 onSnapshot,
-addDoc
+addDoc,
+doc,
+updateDoc,
+deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -171,6 +175,7 @@ onSnapshot(collection(db,"inventory"), (snapshot)=>{
 
 let html = "";
 let totalUnits = 0;
+let lowStock = 0;
 items = [];
 snapshot.forEach((doc)=>{
 
@@ -179,7 +184,9 @@ items.push({
 id: doc.id,
 ...item
 });
-totalUnits += item.stock || 0;
+if(item.stock < 10){
+lowStock++;
+}
 
 let statusClass = "good";
 let statusText = "IN STOCK";
