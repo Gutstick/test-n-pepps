@@ -40,10 +40,28 @@ padding:15px;
 margin-bottom:10px;
 }
 
+input{
+width:100%;
+padding:12px;
+margin-bottom:10px;
+box-sizing:border-box;
+border:none;
+border-radius:8px;
+}
+
+button{
+background:#1797e7;
+color:white;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+margin:2px;
+}
+
 .good{color:#22c55e;}
 .low{color:#f59e0b;}
 .out{color:#ef4444;}
-
 </style>
 </head>
 
@@ -60,6 +78,7 @@ Current Available Stock Levels
 <div class="dashboard" id="dashboard">
 Connecting to Firebase...
 </div>
+
 <div style="text-align:center;margin-bottom:15px;">
 <button onclick="adminLogin()">🔒 Admin Login</button>
 </div>
@@ -95,7 +114,6 @@ placeholder="Starting Stock"
 
 <div id="products"></div>
 
-
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -104,10 +122,7 @@ import {
 getFirestore,
 collection,
 onSnapshot,
-addDoc,
-doc,
-updateDoc,
-deleteDoc
+addDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -121,8 +136,9 @@ appId: "1:236796474190:web:6e8533411c0d564e78641f"
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-let items = [];
+
 let admin = false;
+let items = [];
 
 window.adminLogin = function(){
 
@@ -149,11 +165,14 @@ alert("Wrong Password");
 window.addItem = async function(){
 
 const name =
-document.getElementById("newName").value.trim();
+document.getElementById("newName")
+.value
+.trim();
 
 const stock =
 parseInt(
-document.getElementById("newStock").value
+document.getElementById("newStock")
+.value
 ) || 0;
 
 if(!name) return;
@@ -166,11 +185,13 @@ stock:stock
 }
 );
 
-document.getElementById("newName").value = "";
-document.getElementById("newStock").value = "";
+document.getElementById("newName").value="";
+document.getElementById("newStock").value="";
 
 };
+
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
+
 let html = "";
 let totalUnits = 0;
 let lowStock = 0;
@@ -179,18 +200,19 @@ items = [];
 
 snapshot.forEach((doc)=>{
 
-
-
-
 const item = doc.data();
+
 items.push({
 id: doc.id,
 ...item
 });
+
+totalUnits += item.stock || 0;
+
 if(item.stock < 10){
 lowStock++;
 }
-totalUnits += item.stock || 0;
+
 let statusClass = "good";
 let statusText = "IN STOCK";
 
@@ -218,14 +240,55 @@ Stock:
 ${statusText}
 </p>
 
-${admin ? `
-<button onclick="minus(${items.length-1},5)">-5</button>
-<button onclick="minus(${items.length-1},1)">-1</button>
-<button onclick="plus(${items.length-1},1)">+1</button>
-<button onclick="plus(${items.length-1},5)">+5</button>
-<button onclick="renameItem(${items.length-1})">✏️ Rename</button>
-<button onclick="deleteItem(${items.length-1})">🗑 Delete</button>
-` : ""}
-
 </div>
 `;
+
+});
+
+document.getElementById("dashboard").innerHTML =
+"<strong>Products:</strong> " +
+items.length +
+"<br><br>" +
+"<strong>Total Units:</strong> " +
+totalUnits +
+"<br><br>" +
+"<strong>Low Stock:</strong> " +
+lowStock +
+"<br><br>" +
+"<strong>Last Updated:</strong><br>" +
+new Date().toLocaleString();
+
+document.getElementById("products").innerHTML =
+html;
+
+});
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+function(){
+
+const search =
+this.value.toLowerCase();
+
+document
+.querySelectorAll("#products .card")
+.forEach(card=>{
+
+card.style.display =
+card.textContent
+.toLowerCase()
+.includes(search)
+? ""
+: "none";
+
+});
+
+}
+);
+
+</script>
+
+</body>
+</html>
