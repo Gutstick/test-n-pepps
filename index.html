@@ -103,7 +103,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import {
 getFirestore,
 collection,
-onSnapshot
+onSnapshot,
+addDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -154,7 +155,16 @@ document.getElementById("newStock").value
 
 if(!name) return;
 
-alert(name + " " + stock);
+await addDoc(
+collection(db,"inventory"),
+{
+name:name,
+stock:stock
+}
+);
+
+document.getElementById("newName").value = "";
+document.getElementById("newStock").value = "";
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
