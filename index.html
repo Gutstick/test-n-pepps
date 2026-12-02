@@ -214,7 +214,17 @@ ${statusText}
 });
 
 document.getElementById("dashboard").innerHTML =
-"<strong>Firebase Connected</strong><br><br>Total Units: " + totalUnits;
+"<strong>Products:</strong> " +
+items.length +
+"<br><br>" +
+"<strong>Total Units:</strong> " +
+totalUnits +
+"<br><br>" +
+"<strong>Low Stock:</strong> " +
+lowStock +
+"<br><br>" +
+"<strong>Last Updated:</strong><br>" +
+new Date().toLocaleString();
 
 document.getElementById("products").innerHTML = html;
 document
