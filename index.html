@@ -190,7 +190,27 @@ document.getElementById("dashboard").innerHTML =
 "<strong>Firebase Connected</strong><br><br>Total Units: " + totalUnits;
 
 document.getElementById("products").innerHTML = html;
+document
+.getElementById("search")
+.oninput = function(){
 
+const search =
+this.value.toLowerCase();
+
+document
+.querySelectorAll("#products .card")
+.forEach(card=>{
+
+card.style.display =
+card.textContent
+.toLowerCase()
+.includes(search)
+? ""
+: "none";
+
+});
+
+};
 });
 
 </script>
