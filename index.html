@@ -17,6 +17,20 @@ color:white;
 h1{
 text-align:center;
 color:#42c5ff;
+margin-bottom:5px;
+}
+
+.subtitle{
+text-align:center;
+color:#c7d3e0;
+margin-bottom:25px;
+}
+
+.dashboard{
+background:#12203e;
+border-radius:12px;
+padding:15px;
+margin-bottom:15px;
 }
 
 .card{
@@ -26,22 +40,10 @@ padding:15px;
 margin-bottom:10px;
 }
 
-input{
-width:100%;
-padding:12px;
-margin-bottom:10px;
-box-sizing:border-box;
-}
+.good{color:#22c55e;}
+.low{color:#f59e0b;}
+.out{color:#ef4444;}
 
-button{
-background:#1797e7;
-color:white;
-border:none;
-padding:8px 12px;
-border-radius:8px;
-cursor:pointer;
-margin:2px;
-}
 </style>
 </head>
 
@@ -49,13 +51,27 @@ margin:2px;
 
 <h1>TEST N PEPPS</h1>
 
-<div class="card">
-Database connection test
+<div class="subtitle">
+SINKIN TINS AND STABBING PINS<br>
+GET JACKED HIT THE ROIDS DOGOLE MUTT<br><br>
+Current Available Stock Levels
 </div>
+
+<div class="dashboard" id="dashboard">
+Connecting to Firebase...
+</div>
+
+<div id="products"></div>
 
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
@@ -66,9 +82,51 @@ messagingSenderId: "236796474190",
 appId: "1:236796474190:web:6e8533411c0d564e78641f"
 };
 
-initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-console.log("Firebase connected");
+onSnapshot(collection(db,"inventory"), (snapshot)=>{
+
+let html = "";
+let totalUnits = 0;
+
+snapshot.forEach((doc)=>{
+
+const item = doc.data();
+
+totalUnits += item.stock || 0;
+
+let statusClass = "good";
+let statusText = "IN STOCK";
+
+if(item.stock < 10){
+statusClass = "low";
+statusText = "LOW STOCK";
+}
+
+if(item.stock === 0){
+statusClass = "out";
+statusText = "OUT OF STOCK";
+}
+
+html += `
+<div class="card">
+<h3>${item.name}</h3>
+<p>Stock: <strong>${item.stock}</strong></p>
+<p class="${statusClass}">
+${statusText}
+</p>
+</div>
+`;
+
+});
+
+document.getElementById("dashboard").innerHTML =
+"<strong>Firebase Connected</strong><br><br>Total Units: " + totalUnits;
+
+document.getElementById("products").innerHTML = html;
+
+});
 
 </script>
 
