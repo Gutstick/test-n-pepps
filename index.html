@@ -171,7 +171,58 @@ document.getElementById("newStock").value = "";
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
+window.renameItem = async function(index){
 
+const newName = prompt(
+"New Product Name",
+items[index].name
+);
+
+if(!newName) return;
+
+await updateDoc(
+doc(db,"inventory",items[index].id),
+{
+name:newName
+}
+);
+
+};
+
+window.deleteItem = async function(index){
+
+if(!confirm("Delete Product?")) return;
+
+await deleteDoc(
+doc(db,"inventory",items[index].id)
+);
+
+};
+
+window.plus = async function(index,amount){
+
+await updateDoc(
+doc(db,"inventory",items[index].id),
+{
+stock: items[index].stock + amount
+}
+);
+
+};
+
+window.minus = async function(index,amount){
+
+await updateDoc(
+doc(db,"inventory",items[index].id),
+{
+stock: Math.max(
+0,
+items[index].stock - amount
+)
+}
+);
+
+};
 let html = "";
 let totalUnits = 0;
 let lowStock = 0;
@@ -202,14 +253,29 @@ statusText = "OUT OF STOCK";
 
 html += `
 <div class="card">
+
 <h3>${item.name}</h3>
-<p>Stock: <strong>${item.stock}</strong></p>
+
+<p>
+Stock:
+<strong>${item.stock}</strong>
+</p>
+
 <p class="${statusClass}">
 ${statusText}
 </p>
+
+${admin ? `
+<button onclick="minus(${items.length-1},5)">-5</button>
+<button onclick="minus(${items.length-1},1)">-1</button>
+<button onclick="plus(${items.length-1},1)">+1</button>
+<button onclick="plus(${items.length-1},5)">+5</button>
+<button onclick="renameItem(${items.length-1})">✏️ Rename</button>
+<button onclick="deleteItem(${items.length-1})">🗑 Delete</button>
+` : ""}
+
 </div>
 `;
-
 });
 
 document.getElementById("dashboard").innerHTML =
