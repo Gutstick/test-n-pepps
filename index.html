@@ -154,7 +154,7 @@ document.getElementById("newStock").value
 
 if(!name) return;
 
-alert("WORKING");
+console.log(name, stock);
 
 };
 onSnapshot(collection(db,"inventory"), (snapshot)=>{
