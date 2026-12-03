@@ -6,6 +6,7 @@
 <title>TEST N PEPPS</title>
 
 <style>
+
 body{
 margin:0;
 padding:20px;
@@ -18,19 +19,28 @@ h1{
 text-align:center;
 color:#42c5ff;
 margin-bottom:5px;
+font-size:48px;
 }
 
 .subtitle{
 text-align:center;
 color:#c7d3e0;
 margin-bottom:25px;
+font-size:18px;
 }
 
-.dashboard,.card{
+.dashboard{
 background:#12203e;
 border-radius:12px;
 padding:15px;
 margin-bottom:15px;
+}
+
+.card{
+background:#12203e;
+border-radius:12px;
+padding:15px;
+margin-bottom:10px;
 }
 
 input{
@@ -52,9 +62,34 @@ cursor:pointer;
 margin:2px;
 }
 
-.good{color:#22c55e;}
-.low{color:#f59e0b;}
-.out{color:#ef4444;}
+.good{
+color:#22c55e;
+font-weight:bold;
+}
+
+.low{
+color:#f59e0b;
+font-weight:bold;
+}
+
+.out{
+color:#ef4444;
+font-weight:bold;
+}
+
+@media(max-width:600px){
+
+h1{
+font-size:36px;
+}
+
+button{
+width:100%;
+margin-bottom:5px;
+}
+
+}
+
 </style>
 </head>
 
@@ -68,12 +103,19 @@ GET JACKED HIT THE ROIDS DOGOLE MUTT<br><br>
 Current Available Stock Levels
 </div>
 
-<div id="dashboard" class="dashboard">
+<div
+id="dashboard"
+class="dashboard">
 Loading...
 </div>
 
-<div style="text-align:center;margin-bottom:15px;">
-<button onclick="adminLogin()">🔒 Admin Login</button>
+<div
+style="text-align:center;margin-bottom:15px;">
+
+<button onclick="adminLogin()">
+🔒 Admin Login
+</button>
+
 </div>
 
 <input
@@ -82,7 +124,9 @@ id="search"
 placeholder="Search Products..."
 >
 
-<div id="adminTools" style="display:none">
+<div
+id="adminTools"
+style="display:none">
 
 <div class="card">
 
@@ -92,14 +136,15 @@ placeholder="Search Products..."
 id="newName"
 placeholder="Product Name"
 >
-
 <input
 id="newStock"
 type="number"
 placeholder="Starting Stock"
 >
 
-<button onclick="addItem()">Add Item</button>
+<button onclick="addItem()">
+Add Item
+</button>
 
 </div>
 
@@ -109,7 +154,8 @@ placeholder="Starting Stock"
 
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
 import {
 getFirestore,
@@ -118,90 +164,98 @@ onSnapshot,
 addDoc,
 doc,
 updateDoc
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
-authDomain: "peptide-factory.firebaseapp.com",
-projectId: "peptide-factory",
-storageBucket: "peptide-factory.firebasestorage.app",
-messagingSenderId: "236796474190",
-appId: "1:236796474190:web:6e8533411c0d564e78641f"
+
+apiKey:
+"AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
+
+authDomain:
+"peptide-factory.firebaseapp.com",
+
+projectId:
+"peptide-factory",
+
+storageBucket:
+"peptide-factory.firebasestorage.app",
+
+messagingSenderId:
+"236796474190",
+
+appId:
+"1:236796474190:web:6e8533411c0d564e78641f"
+
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const app =
+initializeApp(firebaseConfig);
+
+const db =
+getFirestore(app);
 
 let admin = false;
 let items = [];
 
 window.adminLogin = function(){
 
-const pw = prompt("Password");
-
-if(pw==="Gutstick69er"){
-
-admin = true;
-
-document.getElementById("adminTools")
-.style.display = "block";
-
-render();
-
-alert("Admin Mode Enabled");
-
-}else{
-
-alert("Wrong Password");
-
-}
-
-};
-
-window.addItem = async function(){
-
-const name =
-document.getElementById("newName").value.trim();
-
-const stock =
-parseInt(
-document.getElementById("newStock").value
-) || 0;
-
-if(!name) return;
-
-await addDoc(
-collection(db,"inventory"),
+const pw =
+prompt("Password");
+ await addDoc(
+collection(
+db,
+"inventory"
+),
 {
-name,
-stock
+name:name,
+stock:stock
 }
 );
 
-document.getElementById("newName").value="";
-document.getElementById("newStock").value="";
+document
+.getElementById("newName")
+.value = "";
+
+document
+.getElementById("newStock")
+.value = "";
 
 };
 
-window.plus = async function(index,amount){
+window.plus =
+async function(index,amount){
 
 await updateDoc(
-doc(db,"inventory",items[index].id),
+doc(
+db,
+"inventory",
+items[index].id
+),
 {
-stock: items[index].stock + amount
+stock:
+items[index].stock +
+amount
 }
 );
 
 };
 
-window.minus = async function(index,amount){
+window.minus =
+async function(index,amount){
 
 await updateDoc(
-doc(db,"inventory",items[index].id),
+doc(
+db,
+"inventory",
+items[index].id
+),
 {
-stock: Math.max(
+stock:
+Math.max(
 0,
-items[index].stock - amount
+items[index].stock -
+amount
 )
 }
 );
@@ -215,11 +269,13 @@ let totalUnits = 0;
 let lowStock = 0;
 
 const search =
-document.getElementById("search")
+document
+.getElementById("search")
 .value
 .toLowerCase();
 
-items.forEach((item,index)=>{
+items.forEach(
+(item,index)=>{
 
 if(
 !item.name
@@ -231,16 +287,121 @@ return;
 
 totalUnits += item.stock;
 
-if(item.stock < 10){
+if(
+item.stock < 10
+){
 lowStock++;
 }
 
-let statusClass="good";
-let statusText="IN STOCK";
+let statusClass =
+"good";
 
-if(item.stock < 10){
-statusClass="low";
-statusText="LOW STOCK";
+let statusText =
+"IN STOCK";
+
+if(
+item.stock < 10
+){
+statusClass =
+"low";
+
+statusText =
+"LOW STOCK";
+}
+ if(
+item.stock === 0
+){
+statusClass =
+"out";
+
+statusText =
+"OUT OF STOCK";
 }
 
-if(item.stock===0){
+html += `
+<div class="card">
+
+<h3>${item.name}</h3>
+
+<p>
+Stock:
+<strong>${item.stock}</strong>
+</p>
+
+<p class="${statusClass}">
+${statusText}
+</p>
+
+${admin ? `
+<button onclick="minus(${index},5)">-5</button>
+<button onclick="minus(${index},1)">-1</button>
+<button onclick="plus(${index},1)">+1</button>
+<button onclick="plus(${index},5)">+5</button>
+` : ""}
+
+</div>
+`;
+
+});
+
+document
+.getElementById("dashboard")
+.innerHTML =
+
+"<strong>Products:</strong> " +
+items.length +
+
+"<br><br>" +
+
+"<strong>Total Units:</strong> " +
+totalUnits +
+
+"<br><br>" +
+
+"<strong>Low Stock:</strong> " +
+lowStock +
+
+"<br><br>" +
+
+"<strong>Last Updated:</strong><br>" +
+new Date().toLocaleString();
+
+document
+.getElementById("products")
+.innerHTML = html;
+
+}
+
+onSnapshot(
+collection(db,"inventory"),
+(snapshot)=>{
+
+items = [];
+
+snapshot.forEach((d)=>{
+
+items.push({
+id:d.
+items.push({
+id:d.id,
+...d.data()
+});
+
+});
+
+render();
+
+}
+);
+
+document
+.getElementById("search")
+.addEventListener(
+"input",
+render
+);
+
+</script>
+
+</body>
+</html>  
