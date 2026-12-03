@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test N Pepps</title>
+<title>TEST N PEPPS</title>
 
 <style>
 body{
@@ -26,18 +26,11 @@ color:#c7d3e0;
 margin-bottom:25px;
 }
 
-.dashboard{
+.dashboard,.card{
 background:#12203e;
 border-radius:12px;
 padding:15px;
 margin-bottom:15px;
-}
-
-.card{
-background:#12203e;
-border-radius:12px;
-padding:15px;
-margin-bottom:10px;
 }
 
 input{
@@ -75,8 +68,8 @@ GET JACKED HIT THE ROIDS DOGOLE MUTT<br><br>
 Current Available Stock Levels
 </div>
 
-<div class="dashboard" id="dashboard">
-Connecting to Firebase...
+<div id="dashboard" class="dashboard">
+Loading...
 </div>
 
 <div style="text-align:center;margin-bottom:15px;">
@@ -126,6 +119,7 @@ addDoc,
 doc,
 updateDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 const firebaseConfig = {
 apiKey: "AIzaSyBRRIee3Sr_cd9VrTBa00_x1A37bjaHQTc",
 authDomain: "peptide-factory.firebaseapp.com",
@@ -149,9 +143,10 @@ if(pw==="Gutstick69er"){
 
 admin = true;
 
-document
-.getElementById("adminTools")
+document.getElementById("adminTools")
 .style.display = "block";
+
+render();
 
 alert("Admin Mode Enabled");
 
@@ -166,14 +161,11 @@ alert("Wrong Password");
 window.addItem = async function(){
 
 const name =
-document.getElementById("newName")
-.value
-.trim();
+document.getElementById("newName").value.trim();
 
 const stock =
 parseInt(
-document.getElementById("newStock")
-.value
+document.getElementById("newStock").value
 ) || 0;
 
 if(!name) return;
@@ -181,10 +173,11 @@ if(!name) return;
 await addDoc(
 collection(db,"inventory"),
 {
-name:name,
-stock:stock
+name,
+stock
 }
 );
+
 document.getElementById("newName").value="";
 document.getElementById("newStock").value="";
 
@@ -214,182 +207,40 @@ items[index].stock - amount
 );
 
 };
-onSnapshot(collection(db,"inventory"), (snapshot)=>{
+
+function render(){
 
 let html = "";
 let totalUnits = 0;
 let lowStock = 0;
 
-items = [];
+const search =
+document.getElementById("search")
+.value
+.toLowerCase();
 
-snapshot.forEach((doc)=>{
+items.forEach((item,index)=>{
 
-const item = doc.data();
+if(
+!item.name
+.toLowerCase()
+.includes(search)
+){
+return;
+}
 
-items.push({
-id: doc.id,
-...item
-});
-
-totalUnits += item.stock || 0;
+totalUnits += item.stock;
 
 if(item.stock < 10){
 lowStock++;
 }
 
-let statusClass = "good";
-let statusText = "IN STOCK";
+let statusClass="good";
+let statusText="IN STOCK";
 
 if(item.stock < 10){
-statusClass = "low";
-statusText = "LOW STOCK";
+statusClass="low";
+statusText="LOW STOCK";
 }
 
-if(item.stock === 0){
-statusClass = "out";
-statusText = "OUT OF STOCK";
-}
-
-html += `
-<div class="card">
-
-<h3>${item.name}</h3>
-
-<p>
-Stock:
-<strong>${item.stock}</strong>
-</p>
-
-<p class="${statusClass}">
-${statusText}
-</p>
-
-${admin ? `
-<button onclick="minus(${items.length-1},5)">-5</button>
-<button onclick="minus(${items.length-1},1)">-1</button>
-<button onclick="plus(${items.length-1},1)">+1</button>
-<button onclick="plus(${items.length-1},5)">+5</button>
-` : ""}
-
-</div>
-`;
-
-});
-
-document.getElementById("dashboard").innerHTML =
-"<strong>Products:</strong> " +
-items.length +
-"<br><br>" +
-"<strong>Total Units:</strong> " +
-totalUnits +
-"<br><br>" +
-"<strong>Low Stock:</strong> " +
-lowStock +
-"<br><br>" +
-"<strong>Last Updated:</strong><br>" +
-new Date().toLocaleString();
-
-document.getElementById("products").innerHTML =
-
-let statusClass = "good";
-let statusText = "IN STOCK";
-
-if(item.stock < 10){
-statusClass = "low";
-statusText = "LOW STOCK";
-}
-
-if(item.stock === 0){
-statusClass = "out";
-statusText = "OUT OF STOCK";
-}
-
-html += `
-<div class="card">
-
-<h3>${item.name}</h3>
-
-<p>
-Stock:
-<strong>${item.stock}</strong>
-</p>
-
-<p class="${statusClass}">
-${statusText}
-</p>
-
-</div>
-`;
-
-});
-
-document.getElementById("dashboard").innerHTML =
-"<strong>Products:</strong> " +
-items.length +
-"<br><br>" +
-"<strong>Total Units:</strong> " +
-totalUnits +
-"<br><br>" +
-"<strong>Low Stock:</strong> " +
-lowStock +
-"<br><br>" +
-"<strong>Last Updated:</strong><br>" +
-new Date().toLocaleString();
-document.getElementById("products").innerHTML =
-html;
-
-});
-
-document
-.getElementById("search")
-.addEventListener(
-"input",
-function(){
-
-const search =
-this.value.toLowerCase();
-
-document
-.querySelectorAll("#products .card")
-.forEach(card=>{
-
-card.style.display =
-card.textContent
-.toLowerCase()
-.includes(search)
-? ""
-: "none";
-
-});
-
-}
-);
-document
-.getElementById("search")
-.addEventListener(
-"input",
-function(){
-
-const search =
-this.value.toLowerCase();
-
-document
-.querySelectorAll("#products .card")
-.forEach(card=>{
-
-card.style.display =
-card.textContent
-.toLowerCase()
-.includes(search)
-? ""
-: "none";
-
-});
-
-}
-);
-
-</script>
-
-</body>
-</html>
+if(item.stock===0){
