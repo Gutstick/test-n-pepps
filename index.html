@@ -335,12 +335,35 @@ lowStock +
 "<br><br>" +
 "<strong>Last Updated:</strong><br>" +
 new Date().toLocaleString();
-
 document.getElementById("products").innerHTML =
 html;
 
 });
 
+document
+.getElementById("search")
+.addEventListener(
+"input",
+function(){
+
+const search =
+this.value.toLowerCase();
+
+document
+.querySelectorAll("#products .card")
+.forEach(card=>{
+
+card.style.display =
+card.textContent
+.toLowerCase()
+.includes(search)
+? ""
+: "none";
+
+});
+
+}
+);
 document
 .getElementById("search")
 .addEventListener(
